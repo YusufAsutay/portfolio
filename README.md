@@ -38,6 +38,31 @@ public/                  → olduğu gibi kopyalanan dosyalar (favicon, robots.t
 scripts/deploy.sh        → sunucuda güncelleme betiği
 ```
 
+## Giriş sayfası ve fail2ban (ders ödevi)
+
+`/giris/` adresinde PHP ile yazılmış bir yönetim girişi var ([public/giris/index.php](public/giris/index.php)).
+Her hatalı deneme, IP adresiyle birlikte `/var/log/yusufasty/giris.log` dosyasına yazılır.
+fail2ban bu dosyayı izler: **10 dakika içinde 5 hatalı deneme** yapan IP, **1 saat** boyunca
+80/443 portlarından engellenir; tekrar edenlerin süresi katlanarak artar (en fazla 1 hafta).
+
+| Dosya | Görevi |
+| :---- | :----- |
+| `sunucu/fail2ban/filter.d/yusufasty-giris.conf` | Log satırından IP'yi yakalayan filtre |
+| `sunucu/fail2ban/jail.d/yusufasty-giris.local` | Kural: deneme sınırı, süre, engellenecek portlar |
+| `sunucu/logrotate/yusufasty` | Log dosyasının haftalık döndürülmesi |
+| `sunucu/giris-kurulum.sh` | Sunucuda hepsini kuran betik (bir kez) |
+
+Kurulum (sunucuda): `sudo bash ~/portfolio/sunucu/giris-kurulum.sh`.
+Yönetici şifresinin özeti GitHub'da değil, sunucuda `/etc/yusufasty/giris.php` dosyasında tutulur.
+
+Faydalı komutlar:
+
+```bash
+sudo fail2ban-client status yusufasty-giris              # engellenen IP'ler
+sudo fail2ban-client set yusufasty-giris unbanip 1.2.3.4  # engeli kaldır
+sudo tail -f /var/log/yusufasty/giris.log                 # denemeleri canlı izle
+```
+
 ## Yayına alma
 
 Akış: **bilgisayar → GitHub (derleme) → sunucu**.

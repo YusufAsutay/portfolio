@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /giris/
 
 Sitemap: https://yusufasty.com.tr/sitemap.xml

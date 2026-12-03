@@ -1,0 +1,26 @@
+# =====================================================================
+# fail2ban kuralı (jail): yusufasty.com.tr giriş sayfası
+# sunucu/giris-kurulum.sh bu dosyayı /etc/fail2ban/jail.d/ altına kopyalar.
+# =====================================================================
+
+[yusufasty-giris]
+enabled = true
+filter = yusufasty-giris
+logpath = /var/log/yusufasty/giris.log
+backend = polling
+
+# giris/index.php log satırlarına UTC saat yazar
+logtimezone = UTC
+
+# Kural: 10 dakika (findtime) içinde 5 başarısız deneme (maxretry) → 1 saat (bantime) engel
+maxretry = 5
+findtime = 10m
+bantime = 1h
+
+# Tekrar eden saldırgana artan ceza: 1 saat → 2 saat → 4 saat … en fazla 1 hafta
+bantime.increment = true
+bantime.maxtime = 1w
+
+# Yalnızca web portları kapatılır. SSH (Termius) etkilenmez; böylece
+# yanlışlıkla kendini engellersen sunucuya girip engeli kaldırabilirsin.
+port = http,https

@@ -1,0 +1,12 @@
+# Giriş log dosyaları haftada bir döndürülür (eskisi .1, .2 … olur), 8 hafta saklanır.
+# Klasör www-data kullanıcısına ait olduğu için logrotate işi o kullanıcı adına yapar (su).
+/var/log/yusufasty/*.log {
+    weekly
+    rotate 8
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0640 www-data adm
+    su www-data adm
+}

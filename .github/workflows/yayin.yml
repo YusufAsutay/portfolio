@@ -44,6 +44,11 @@ jobs:
       - name: Bağımlılıkları kur
         run: npm ci --no-audit --no-fund
 
+      # public/ altındaki PHP dosyalarında (ör. giris/index.php) yazım hatası varsa derleme
+      # burada durur; "yayin" dalı güncellenmez ve canlı site bozulmaz
+      - name: PHP sözdizimi kontrolü
+        run: find public -name '*.php' -print0 | xargs -0 -r -n1 php -l
+
       - name: Siteyi derle
         run: npm run build
 
