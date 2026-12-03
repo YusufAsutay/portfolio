@@ -120,6 +120,7 @@ export const projects: Project[] = [
     status: 'done',
     domain: 'sys',
     here: true,
+    links: { repo: 'https://github.com/YusufAsutay/portfolio' },
     highlights: [
       "Ubuntu tabanlı bir sanal özel sunucuda (VPS) Apache2 kurulumu, DNS yönlendirmeleri ve Let's Encrypt SSL sertifika otomasyonunu yapılandırarak kişisel sitemi yayına aldım.",
       'Şu an gezdiğin yeni sürümü Astro ile sıfırdan tasarlıyorum: iki tema, erişilebilirlik ve hız odaklı.',
