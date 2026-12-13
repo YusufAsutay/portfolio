@@ -63,6 +63,50 @@ sudo fail2ban-client set yusufasty-giris unbanip 1.2.3.4  # engeli kaldır
 sudo tail -f /var/log/yusufasty/giris.log                 # denemeleri canlı izle
 ```
 
+## Günlük yedek (ders ödevi)
+
+Sunucu her sabah **05:00**'te kendi yedeğini alır, şifreler ve yalnızca şifreli dosyayı
+Google Drive'a yükler. Akış: `crontab` (zamanla) → `tar` (topla) → `gpg` (AES-256 ile şifrele)
+→ `rclone` (Drive'a yükle).
+
+- **Yedeklenenler:** `/var/www` (site), `/etc` (sunucu ayarları) ve varsa MySQL veritabanları
+- **Saklama süresi:** sunucuda 7 gün (`/var/backups/yusufasty`), Drive'da 30 gün (`sunucu-yedek`)
+- **Parola:** sunucuda yalnızca root'un okuyabildiği `/root/.yedek-parola` dosyasındadır; GitHub'da
+  ve yedeğin içinde yoktur. Kaybolursa yedekler açılamaz, bu yüzden sunucunun dışında da saklanır.
+
+| Dosya | Görevi |
+| :---- | :----- |
+| `sunucu/yedek-kurulum.sh` | gpg ve rclone'u kurar, parolayı sorar, betiği yerine kopyalar (bir kez) |
+| `sunucu/yedek-al.sh` | Yedeği alır, şifreler, doğrular, yükler ve eskileri siler (her gün) |
+
+Kurulum (sunucuda):
+
+1. `sudo bash ~/portfolio/sunucu/yedek-kurulum.sh`
+2. `sudo rclone config` ile `gdrive` adında bir Google Drive bağlantısı
+3. `sudo crontab -e` ile şu satır (sunucunun saat dilimi `Europe/Istanbul` olmalı):
+
+```text
+0 5 * * * /usr/local/sbin/yedek-al.sh >> /var/log/yedek.log 2>&1
+```
+
+Faydalı komutlar:
+
+```bash
+sudo yedek-al.sh                      # şimdi yedek al
+sudo tail -n 20 /var/log/yedek.log    # son yedeklerin sonucu
+sudo rclone lsl gdrive:sunucu-yedek   # Drive'daki yedekler
+```
+
+Geri yükleme (`YEDEK` yerine dosyanın adı yazılır, parola sorulur):
+
+```bash
+sudo rclone copy gdrive:sunucu-yedek/YEDEK /root/geri
+sudo sh -c 'cd /root/geri && gpg --pinentry-mode loopback --decrypt YEDEK | tar -xzf -'
+```
+
+Dosyalar önce `/root/geri` klasörüne açılır, gerekenler oradan yerine kopyalanır. Sunucu tamamen
+kaybolursa yedek Drive'ın web sayfasından indirilir ve gpg kurulu herhangi bir bilgisayarda açılır.
+
 ## Yayına alma
 
 Akış: **bilgisayar → GitHub (derleme) → sunucu**.
